@@ -219,6 +219,26 @@ html[lang="en"] .sec-t{font-family:"Barlow Condensed","Black Han Sans",sans-seri
 .item.missable{background-image:var(--miss)}
 .item .ttl{font-size:14px;font-weight:600;letter-spacing:-.2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0}
 .item .meta{grid-column:1/-1;font-size:12px;color:var(--ink2);line-height:1.5}
+/* ---------- vehicle / weapon artwork ---------- */
+.thumb{
+  grid-column:1/-1;position:relative;margin:0 0 4px;border-radius:11px;overflow:hidden;
+  aspect-ratio:16/9;background:#e9edf2;
+  border:1px solid color-mix(in srgb,#fff 14%,transparent);
+  box-shadow:0 12px 26px -18px rgba(0,0,0,.95);
+}
+.thumb img{
+  display:block;width:100%;height:100%;object-fit:cover;
+  filter:saturate(1.05) contrast(1.03);transform:scale(1.001);
+  transition:transform .45s cubic-bezier(.2,.7,.3,1);
+}
+.thumb.wep img{object-position:50% 50%}
+.item:hover .thumb img,.item:active .thumb img{transform:scale(1.03)}
+.thumb::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);
+  background:linear-gradient(180deg,rgba(255,255,255,.06),transparent 30% 68%,rgba(8,13,25,.16))}
+.item.on .thumb{border-color:color-mix(in srgb,var(--green) 46%,transparent)}
+.rankcard .thumb{margin-bottom:5px}
+@media (max-width:480px){ .thumb{border-radius:9px} }
 .rankcard{grid-template-columns:34px 1fr auto;align-items:start}
 .rk{
   font-family:"Barlow Condensed",sans-serif;font-size:25px;line-height:.95;font-weight:600;
@@ -1127,6 +1147,23 @@ let total=0;
 let items=[];
 
 const pick=v=>typeof v==='string'?v:v[lang];
+
+/* ---------- thumbnail artwork (3D catalogue renders) ---------- */
+const ART_IDS={'car-emerus':1,'car-vitello':1,'car-hellfire':1,'car-furia':1,'car-comets2':1,'car-tempesta':1,
+ 'car-itali':1,'car-zorrusso':1,'car-neon':1,'car-infernus96':1,'car-vstr':1,'car-coquette':1,
+ 'bike-sfb1000':1,'bike-alvino':1,'bike-carbonrs':1,'bike-esskey':1,
+ 'std-shifter':1,'std-vigero':1,'std-mallard':1,'std-walton':1,
+ 'u-assassin':1,'u-laird':1,'u-gutterball':1,'u-clunker':1,'u-sm69':1,'u-gorse':1,'u-w22':1,'u-vf5':1,
+ 'u-fra':1,'u-hl38':1,'u-kvga12':1,'u-shortstraw':1,'u-verro':1,'u-kolt556':1,'u-donnie':1,
+ 'u-hellspawn':1,'u-mahi':1,'u-gil':1,
+ 'h-hat':1,'h-glr40':1,'h-boomer':1,'h-m350':1,'h-lmg6':1};
+function thumbHTML(id,alt){
+  if(!ART_IDS[id]) return '';
+  const weapon=id.charAt(0)==='u'||id.charAt(0)==='h';
+  return '<div class="thumb'+(weapon?' wep':'')+'">'
+   +'<img src="assets/'+id+'.webp" alt="'+esc(alt||'')+'" width="640" height="360" loading="lazy" decoding="async">'
+   +'</div>';
+}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function tesc(s){return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function chipHTML(cls,label){return '<span class="chip '+(cls||'')+'">'+esc(pick(label))+'</span>';}
@@ -1147,6 +1184,7 @@ function itemHTML(o,cls){
   const miss=/MISSABLE|놓칠/.test(pick(o.tag||''));
   const title=typeof o.t==='string'?o.t:pick(o.t);
   return '<article class="item '+(cls||'')+(miss?' missable':'')+'" data-id="'+o.id+'" data-s="'+searchStr(o)+'">'
+   +thumbHTML(o.id,title)
    +'<div class="ttl">'+esc(title)+' '+tagHTML(o.tag)+locBadge(o.id)+'</div>'
    +'<button class="chk" role="checkbox" aria-checked="false" aria-label="'+esc(title)+'"><svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></button>'
    +(o.chips?'<div class="chips">'+o.chips.map(c=>chipHTML(c[0],c[1])).join('')+'</div>':'')
@@ -1160,6 +1198,7 @@ function rankHTML(o,i){
     return '<div class="brow"><span class="bl">'+((k===0)?'SPEED':'ACCEL')+'</span><div class="segs">'+segs+'</div><span class="bv">'+v.toFixed(1)+'</span></div>';
   }).join('');
   return '<article class="item rankcard" data-id="'+o.id+'" data-s="'+searchStr(o)+'">'
+   +thumbHTML(o.id,o.t)
    +'<div class="rk">'+(i<9?'0':'')+(i+1)+'</div>'
    +'<div style="min-width:0">'
      +'<div class="ttl">'+esc(o.t)+' '+tagHTML(o.tag)+locBadge(o.id)+'</div>'
