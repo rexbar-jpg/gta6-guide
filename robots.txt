@@ -1,0 +1,11 @@
+# GTA 6 Field Guide — unofficial fan-made guide
+# 배포 후 아래 Sitemap 주소의 rexbar-jpg.github.io/gta6-guide 을 본인 주소로 바꾸세요.
+
+User-agent: *
+Allow: /
+
+# Google AdSense 크롤러 (광고 심사·게재에 필요)
+User-agent: Mediapartners-Google
+Allow: /
+
+Sitemap: https://rexbar-jpg.github.io/gta6-guide/sitemap.xml
